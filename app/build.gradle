@@ -4,3 +4,24 @@ android {
     compileSdk 34
     defaultConfig { applicationId 'com.carhome'; minSdk 21; targetSdk 33; versionCode 1; versionName '1.0' }
 }
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip CarHome.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: gradle assembleDebug
+        working-directory: CarHome
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CarHome-apk
+          path: CarHome/app/build/outputs/apk/debug/app-debug.apk
